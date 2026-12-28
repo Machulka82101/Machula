@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="sk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MACHULA | Own The Chaos</title>
+    <script src="https://tailwindcss.com"></script>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        body { background-color: #07050a; color: #fff; font-family: 'Montserrat', sans-serif; }
+        .font-graffiti { font-family: 'Permanent Marker', cursive; }
+        .neon-text { background: linear-gradient(90deg, #facc15, #fb923c, #f43f5e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .neon-bg { background: linear-gradient(90deg, #facc15, #fb923c, #f43f5e); }
+        .neon-box { border: 1px solid rgba(251, 146, 60, 0.35); box-shadow: 0 0 20px rgba(244, 63, 94, 0.15); }
+    </style>
+</head>
+<body class="antialiased">
+    <nav class="sticky top-0 z-40 bg-[#07050a]/90 backdrop-blur border-b border-white/10 px-4 h-16 flex items-center justify-between max-w-7xl mx-auto">
+        <a href="#" class="font-graffiti text-2xl neon-text">MACHULA</a>
+        <button onclick="toggleCart()" class="px-4 py-2 rounded-full bg-white/5 neon-box text-sm font-bold flex items-center gap-2">
+            Košík <span id="cart-count" class="px-2 py-0.5 text-xs font-black text-black rounded-full neon-bg">0</span>
+        </button>
+    </nav>
+
+    <header class="py-10 px-4 text-center border-b border-white/10">
+        <div class="max-w-4xl mx-auto rounded-2xl overflow-hidden border border-white/10 mb-6 bg-black">
+            <img src="banner.png" alt="MACHULA" onerror="this.style.display='none'; document.getElementById('fb-logo').style.display='block';" class="w-full h-auto">
+            <div id="fb-logo" style="display:none;" class="py-14">
+                <h1 class="font-graffiti text-5xl neon-text">MACHULA</h1>
+                <p class="font-graffiti text-2xl text-yellow-400 mt-2">OWN THE CHAOS</p>
+            </div>
+        </div>
+        <p class="text-gray-300 max-w-xl mx-auto mb-6">Limitované streetwear kúsky. Klikni na produkt pre detail, fotky a platbu kartou.</p>
+        <a href="#obchod" class="inline-block px-8 py-3.5 rounded-full font-black text-black uppercase neon-bg">Pozrieť kolekciu →</a>
+    </header>
+
+    <main id="obchod" class="max-w-7xl mx-auto px-4 py-12">
+        <h2 class="text-3xl font-black uppercase mb-6">Naše <span class="neon-text">kúsky</span></h2>
+        <div class="flex gap-2 flex-wrap mb-8">
+            <button onclick="filterProducts('all', this)" class="f-btn px-4 py-2 rounded-full text-xs font-bold uppercase bg-white/20 text-yellow-400">Všetko</button>
+            <button onclick="filterProducts('mikiny', this)" class="f-btn px-4 py-2 rounded-full text-xs font-bold uppercase bg-white/5">Mikiny</button>
+            <button onclick="filterProducts('tricka', this)" class="f-btn px-4 py-2 rounded-full text-xs font-bold uppercase bg-white/5">Tričká</button>
+            <button onclick="filterProducts('doplnky', this)" class="f-btn px-4 py-2 rounded-full text-xs font-bold uppercase bg-white/5">Doplnky</button>
+        </div>
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </main>
+
+    <footer id="kontakt" class="border-t border-white/10 bg-black py-8 px-4 text-center text-sm text-gray-400">
+        <span class="font-graffiti text-xl neon-text">MACHULA</span>
+        <p class="mt-2">Kontakt: <a href="mailto:objednavky@machula.sk" class="text-yellow-400">objednavky@machula.sk</a></p>
+    </footer>
+
+    <div id="product-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeModal()" class="absolute inset-0 bg-black/85"></div>
+        <div class="relative z-10 bg-[#100c18] border border-white/15 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5">
+            <button onclick="closeModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/10 text-xl">&times;</button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <img id="m-img" src="" class="w-full h-64 object-cover rounded-xl">
+                    <div id="m-thumbs" class="flex gap-2 mt-2 overflow-x-auto"></div>
+                </div>
+                <div>
+                    <span id="m-badge" class="px-3 py-1 text-xs font-black text-black rounded-full neon-bg"></span>
+                    <h3 id="m-title" class="text-2xl font-black mt-2"></h3>
+                    <p id="m-price" class="text-xl font-black text-yellow-400 mt-1"></p>
+                    <p id="m-desc" class="text-gray-300 text-sm mt-2"></p>
+                    <select id="m-size" class="w-full bg-black border border-white/20 rounded-xl px-3 py-2.5 mt-4 font-bold">
+                        <option value="S">Veľkosť S</option>
+                        <option value="M" selected>Veľkosť M</option>
+                        <option value="L">Veľkosť L</option>
+                        <option value="XL">Veľkosť XL</option>
+                    </select>
+                    <a id="m-stripe" href="#" target="_blank" class="block w-full text-center py-3 rounded-xl font-black text-black uppercase neon-bg mt-4">💳 Kúpiť kartou</a>
+                    <button id="m-add" class="w-full py-3 rounded-xl font-bold uppercase text-xs bg-white/10 border border-white/15 mt-2">+ Pridať do košíka</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="toggleCart()" class="absolute inset-0 bg-black/80"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-[#0e0b14] border-l border-white/15 p-5 flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between border-b border-white/10 pb-3">
+                    <h3 class="text-xl font-black uppercase">Košík</h3>
+                    <button onclick="toggleCart()" class="text-2xl">&times;</button>
+                </div>
+                <div id="cart-items" class="mt-4 space-y-3 max-h-[45vh] overflow-y-auto"></div>
+            </div>
+            <div class="border-t border-white/10 pt-4">
+                <div class="flex justify-between text-lg font-black mb-3">
+                    <span>Spolu:</span><span id="cart-total" class="text-yellow-400">0.00 €</span>
+                </div>
+                <form onsubmit="submitOrder(event)" class="space-y-2">
+                    <input type="text" id="c-name" required placeholder="Meno a priezvisko" class="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-sm">
+                    <input type="email" id="c-email" required placeholder="E-mail" class="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-sm">
+                    <input type="text" id="c-addr" required placeholder="Adresa / Packeta" class="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-sm">
+                    <button type="submit" class="w-full py-3 rounded-xl font-black text-black uppercase neon-bg">Objednať (Dobierka)</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "Mikina MACHULA Chaos", category: "mikiny", price: 69, badge: "DROP 01", stripe: "#kontakt", images: ["banner.png"], desc: "Oversize čierna mikina (450g) s reflexnou potlačou." },
+            { id: 2, name: "Tričko MACHULA Splatter", category: "tricka", price: 35, badge: "NOVINKA", stripe: "#kontakt", images: ["banner.png"], desc: "Ťažké streetwear tričko zo 100% bavlny." },
+            { id: 3, name: "Šiltovka MACHULA Crown", category: "doplnky", price: 25, badge: "LIMITKA", stripe: "#kontakt", images: ["banner.png"], desc: "Čierna šiltovka s reflexnou výšivkou korunky." }
+        ];
+        let cart = JSON.parse(localStorage.getItem('m_cart')) || [];
+
+        function renderProducts(f = 'all') {
+            const g = document.getElementById('products-grid');
+            g.innerHTML = '';
+            (f === 'all' ? products : products.filter(p => p.category === f)).forEach(p => {
+                g.innerHTML += `<div onclick="openModal(${p.id})" class="cursor-pointer bg-[#0e0b14] rounded-2xl overflow-hidden neon-box"><img src="${p.images[0]}" class="w-full h-64 object-cover"><div class="p-4"><span class="text-xs font-black px-2 py-0.5 rounded neon-bg text-black">${p.badge}</span><h3 class="text-lg font-bold mt-2">${p.name}</h3><p class="text-xl font-black text-yellow-400 mt-2">${p.price.toFixed(2)} €</p></div></div>`;
+            });
+        }
+
+        function filterProducts(c, b) {
+            document.querySelectorAll('.f-btn').forEach(x => x.className = 'f-btn px-4 py-2 rounded-full text-xs font-bold uppercase bg-white/5');
+            b.className = 'f-btn px-4 py-2 rounded-full text-xs font-bold uppercase bg-white/20 text-yellow-400';
+            renderProducts(c);
+        }
+
+        function openModal(id) {
+            const p = products.find(x => x.id === id);
+            document.getElementById('m-badge').innerText = p.badge;
+            document.getElementById('m-title').innerText = p.name;
+            document.getElementById('m-price').innerText = p.price.toFixed(2) + ' €';
+            document.getElementById('m-desc').innerText = p.desc;
+            document.getElementById('m-img').src = p.images[0];
+            document.getElementById('m-stripe').href = p.stripe;
+            document.getElementById('m-thumbs').innerHTML = p.images.map(i => `<img src="${i}" onclick="document.getElementById('m-img').src='${i}'" class="w-14 h-14 object-cover rounded border border-white/20">`).join('');
+            document.getElementById('m-add').onclick = () => { addToCart(p.id, document.getElementById('m-size').value); closeModal(); };
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        function closeModal() { document.getElementById('product-modal').classList.add('hidden'); }
+
+        function addToCart(id, size) {
+            const p = products.find(x => x.id === id);
+            const ex = cart.find(i => i.id === id && i.size === size);
+            ex ? ex.qty++ : cart.push({ id: p.id, name: p.name, price: p.price, size, qty: 1 });
+            saveCart(); toggleCart(true);
+        }
+
+        function removeCart(idx) { cart.splice(idx, 1); saveCart(); }
+
+        function saveCart() {
+            localStorage.setItem('m_cart', JSON.stringify(cart));
+            document.getElementById('cart-count').innerText = cart.reduce((s, i) => s + i.qty, 0);
+            document.getElementById('cart-total').innerText = cart.reduce((s, i) => s + i.price * i.qty, 0).toFixed(2) + ' €';
+            document.getElementById('cart-items').innerHTML = cart.length ? cart.map((i, idx) => `<div class="flex justify-between bg-white/5 p-3 rounded-xl"><div><b>${i.name}</b><div class="text-xs text-gray-400">Veľkosť: ${i.size} | ${i.qty}x</div></div><button onclick="removeCart(${idx})" class="text-xs text-pink-500">Zmazať</button></div>`).join('') : '<p class="text-gray-500 text-sm">Košík je prázdny.</p>';
+        }
+
+        function toggleCart(open = false) {
+            const d = document.getElementById('cart-drawer');
+            open ? d.classList.remove('hidden') : d.classList.toggle('hidden');
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            if (!cart.length) return alert('Košík je prázdny!');
+            const body = `Objednavka:%0D%0A${cart.map(i => `- ${i.name} (${i.size}, ${i.qty}x)`).join('%0D%0A')}%0D%0ASpolu: ${document.getElementById('cart-total').innerText}%0D%0AMeno: ${document.getElementById('c-name').value}%0D%0AAdresa: ${document.getElementById('c-addr').value}`;
+            window.location.href = `mailto:objednavky@machula.sk?subject=Objednavka MACHULA&body=${body}`;
+            cart = []; saveCart(); toggleCart();
+        }
+
+        renderProducts(); saveCart();
+    </script>
+</body>
+</html>
